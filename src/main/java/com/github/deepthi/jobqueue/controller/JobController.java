@@ -1,5 +1,6 @@
 package com.github.deepthi.jobqueue.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.github.deepthi.jobqueue.dto.CreateJobRequest;
 import com.github.deepthi.jobqueue.dto.JobResponse;
+import com.github.deepthi.jobqueue.enums.JobStatus;
 import com.github.deepthi.jobqueue.service.JobService;
 import com.github.deepthi.jobqueue.worker.JobWorker;
 
@@ -28,58 +30,51 @@ import org.springframework.data.domain.Sort;
 @RequestMapping("/api/jobs")
 public class JobController {
 
-	 private final JobService jobService;
-	 private final JobWorker jobWorker;
+	private final JobService jobService;
+	private final JobWorker jobWorker;
 
 //	 public JobController(JobService jobService) {
 //		    this.jobService = jobService;
 //
 //		}
-	 public JobController(JobService jobService, JobWorker jobWorker) {
-		    this.jobService = jobService;
-		    this.jobWorker = jobWorker;
-		}
+	public JobController(JobService jobService, JobWorker jobWorker) {
+		this.jobService = jobService;
+		this.jobWorker = jobWorker;
+	}
 
-	    @PostMapping
-	    public ResponseEntity<JobResponse> createJob(
-	            @Valid @RequestBody CreateJobRequest request) {
+	@PostMapping
+	public ResponseEntity<JobResponse> createJob(@Valid @RequestBody CreateJobRequest request) {
 
-	        JobResponse response = jobService.createJob(request);
+		JobResponse response = jobService.createJob(request);
 
-	        return ResponseEntity
-	                .status(HttpStatus.CREATED)
-	                .body(response);
-	    }
-	    
-	    @GetMapping("/{id}")
-	    public ResponseEntity<JobResponse> getJobById(
-	            @PathVariable UUID id) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
 
-	        JobResponse response = jobService.getJobById(id);
+	@GetMapping("/{id}")
+	public ResponseEntity<JobResponse> getJobById(@PathVariable UUID id) {
 
-	        return ResponseEntity.ok(response);
-	    }
-	    
-	    @GetMapping
-	    public ResponseEntity<Page<JobResponse>> getAllJobs(
-	            @PageableDefault(size = 10, sort = "createdAt",
-	                    direction = Sort.Direction.DESC) Pageable pageable) {
+		JobResponse response = jobService.getJobById(id);
 
-	        Page<JobResponse> response = jobService.getAllJobs(pageable);
+		return ResponseEntity.ok(response);
+	}
 
-	        return ResponseEntity.ok(response);
-	    }
-	    
-	    @PostMapping("/claim-next")
-	    public ResponseEntity<String> claimNextJob() {
+	@GetMapping
+	public ResponseEntity<Page<JobResponse>> getAllJobs(
+			@PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
-	        jobWorker.claimJob();
+		Page<JobResponse> response = jobService.getAllJobs(pageable);
 
-	        return ResponseEntity
-	                .accepted()
-	                .body("Job claim request submitted successfully");
-	    }
-	    
+		return ResponseEntity.ok(response);
+	}
+
+	@PostMapping("/claim-next")
+	public ResponseEntity<String> claimNextJob() {
+
+		jobWorker.claimJob();
+
+		return ResponseEntity.accepted().body("Job claim request submitted successfully");
+	}
+
 //	    @PostMapping("/test-worker")
 //	    public ResponseEntity<String> testWorkerPool() {
 //
@@ -101,4 +96,20 @@ public class JobController {
 //
 //	        return ResponseEntity.ok("5 tasks submitted successfully");
 //	    }
+
+	@GetMapping("/dead")
+	public ResponseEntity<List<JobResponse>> getDeadJobs() {
+
+		List<JobResponse> deadJobs = jobService.getJobsByStatus(JobStatus.DEAD);
+
+		return ResponseEntity.ok(deadJobs);
+	}
+
+	@PostMapping("/{id}/replay")
+	public ResponseEntity<JobResponse> replayJob(@PathVariable UUID id) {
+
+		JobResponse response = jobService.retryJob(id);
+
+		return ResponseEntity.ok(response);
+	}
 }

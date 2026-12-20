@@ -51,7 +51,7 @@ public class JobExecutionHistory {
 	    @Column(name = "error_message", columnDefinition = "text")
 	    private String errorMessage;
 
-	    protected JobExecutionHistory() {
+	    public JobExecutionHistory() {
 	        // Required by JPA
 	    }
 

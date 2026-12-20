@@ -19,9 +19,18 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "jobs")
+@Table(
+	    name = "jobs",
+	    uniqueConstraints = {
+	        @UniqueConstraint(
+	            name = "uk_jobs_idempotency_key",
+	            columnNames = "idempotency_key"
+	        )
+	    }
+	)
 public class Job {
 
     @Id
