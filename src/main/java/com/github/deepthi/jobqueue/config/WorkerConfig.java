@@ -20,6 +20,8 @@ public class WorkerConfig {
         executor.setThreadNamePrefix("job-worker-");
 
      //   executor.initialize();
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(30);
 
         return executor;
     }
