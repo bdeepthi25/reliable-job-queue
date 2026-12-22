@@ -16,6 +16,8 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
 
 	Optional<Job> findByIdempotencyKey(String idempotencyKey);
 
+	long countByStatus(JobStatus status);
+	
 	@Query(value = """
 			SELECT *
 			FROM jobs

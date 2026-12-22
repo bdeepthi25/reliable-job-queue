@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.github.deepthi.jobqueue.entity.JobExecutionHistory;
+import com.github.deepthi.jobqueue.enums.ExecutionStatus;
 
 public interface JobExecutionHistoryRepository 
 extends JpaRepository<JobExecutionHistory, UUID> {
@@ -15,4 +16,6 @@ extends JpaRepository<JobExecutionHistory, UUID> {
 
     Optional<JobExecutionHistory> findTopByJobIdOrderByAttemptNumberDesc(UUID jobId);
 
+    // Monitoring: Count executions by status
+    long countByStatus(ExecutionStatus status);
 }
